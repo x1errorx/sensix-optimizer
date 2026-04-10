@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SensiX - Game Optimizer Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c15;
+            font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 50% 30%, #1a2a3a, #03060c);
+            z-index: -2;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(#2ecc7110 1px, transparent 1px),
+                              linear-gradient(90deg, #2ecc7110 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(10, 15, 25, 0.75);
+            backdrop-filter: blur(15px);
+            border-radius: 45px;
+            padding: 20px 18px 30px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        /* Lock Screen Overlay */
+        .lock-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: 0.3s;
+        }
+        .lock-box {
+            background: rgba(20, 28, 45, 0.9);
+            border-radius: 60px;
+            padding: 40px 30px;
+            width: 340px;
+            text-align: center;
+            border: 1px solid #2ecc71;
+            box-shadow: 0 0 50px rgba(46,204,113,0.2);
+        }
+        .lock-box h2 {
+            color: #2ecc71;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        .lock-box input {
+            width: 100%;
+            padding: 15px;
+            margin: 12px 0;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #2ecc71;
+            border-radius: 50px;
+            color: white;
+            font-size: 16px;
+            text-align: center;
+        }
+        .lock-box button {
+            background: #2ecc71;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+        .error-msg {
+            color: #ff4444;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.2);
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+        .back-btn:active {
+            background: rgba(255,255,255,0.2);
+            transform: scale(0.95);
+        }
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+        }
+        .header-icon {
+            width: 40px;
+            opacity: 0;
+        }
+
+        .menu-item {
+            background: rgba(20, 28, 40, 0.7);
+            border-radius: 28px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(46, 204, 113, 0.25);
+            overflow: hidden;
+        }
+        .menu-header {
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 17px;
+            color: #fff;
+            background: rgba(25, 35, 50, 0.5);
+        }
+        .menu-header .arrow {
+            font-size: 20px;
+            transition: 0.2s;
+            color: #2ecc71;
+        }
+        .menu-item.open .menu-header .arrow {
+            transform: rotate(90deg);
+        }
+
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        .menu-item.open .submenu {
+            max-height: 400px;
+        }
+
+        .radio-group {
+            padding: 12px 20px;
+            border-top: 1px solid rgba(46, 204, 113, 0.1);
+        }
+        .radio-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            cursor: pointer;
+        }
+        .radio-name {
+            font-size: 14px;
+            color: #ddd;
+            font-weight: 500;
+        }
+        .radio-circle {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #2ecc71;
+            border-radius: 50%;
+            position: relative;
+            background: transparent;
+        }
+        .radio-circle.active::after {
+            content: "";
+            width: 12px;
+            height: 12px;
+            background: #2ecc71;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+        }
+
+        .sub-item {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(46, 204, 113, 0.1);
+        }
+        .sub-name {
+            font-size: 14px;
+            color: #ccc;
+            font-weight: 500;
+        }
+        .sub-toggle {
+            width: 48px;
+            height: 26px;
+            background: #2a3448;
+            border-radius: 30px;
+            position: relative;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .sub-toggle.active {
+            background: #2ecc71;
+            box-shadow: 0 0 6px #2ecc71;
+        }
+        .sub-toggle::after {
+            content: "";
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            transition: 0.2s;
+        }
+        .sub-toggle.active::after {
+            left: 23px;
+        }
+        .active-text {
+            font-size: 11px;
+            color: #2ecc71;
+            margin-left: 8px;
+            font-weight: 600;
+        }
+
+        .game-booster {
+            margin-top: 25px;
+            padding: 18px 20px;
+            background: linear-gradient(95deg, #8b0000, #5a0000);
+            border-radius: 50px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 18px;
+            color: white;
+            border: 1px solid #ff3333;
+            transition: 0.2s;
+        }
+        .game-booster.red-active {
+            background: linear-gradient(95deg, #ff0000, #cc0000);
+            box-shadow: 0 0 20px #ff0000;
+            animation: pulse 0.5s ease;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .game-booster.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 9px;
+            color: #5a6e85;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid #2ecc7120;
+        }
+
+        .main-content {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOCK SCREEN OVERLAY -->
+<div class="lock-overlay" id="lockOverlay">
+    <div class="lock-box">
+        <h2>🔐 SENSIX LOCK</h2>
+        <input type="text" id="pinInput" placeholder="ENTER PIN" autocomplete="off">
+        <input type="password" id="keyInput" placeholder="ACTIVATION KEY" autocomplete="off">
+        <button id="enterBtn">↵ ENTER</button>
+        <div id="errorMsg" class="error-msg"></div>
+    </div>
+</div>
+
+<div class="main-content" id="mainContent">
+    <div class="container">
+        <div class="header">
+            <div class="back-btn" id="backBtn">←</div>
+            <div class="header-title">SensiX Pro</div>
+            <div class="header-icon"></div>
+        </div>
+
+        <!-- MENU 1: OTMIZAR DISPOSITIVO -->
+        <div class="menu-item" id="menu1">
+            <div class="menu-header">
+                <span>🎮 OTMIZAR DISPOSITIVO</span>
+                <span class="arrow">▶</span>
+            </div>
+            <div class="submenu">
+                <div class="sub-item"><span class="sub-name">🔧 Limpar Cache</span><div class="sub-toggle"></div></div>
+                <div class="sub-item"><span class="sub-name">⚡ Otimizar RAM</span><div class="sub-toggle"></div></div>
+                <div class="sub-item"><span class="sub-name">📱 FPS Booster</span><div class="sub-toggle"></div></div>
+            </div>
+        </div>
+
+        <!-- MENU 2: RECOIL SENSI -->
+        <div class="menu-item" id="menu2">
+            <div class="menu-header">
+                <span>🎯 RECOIL SENSI</span>
+                <span class="arrow">▶</span>
+            </div>
+            <div class="submenu">
+                <div class="sub-item"><span class="sub-name">🔫 Horizontal Recoil</span><div class="sub-toggle"></div></div>
+                <div class="sub-item"><span class="sub-name">📉 Vertical Recoil</span><div class="sub-toggle"></div></div>
+                <div class="sub-item"><span class="sub-name">🎯 Aim Assist</span><div class="sub-toggle"></div></div>
+            </div>
+        </div>
+
+        <!-- MENU 3: FPS BYPASS -->
+        <div class="menu-item" id="menu3">
+            <div class="menu-header">
+                <span>⚡ FPS BYPASS</span>
+                <span class="arrow">▶</span>
+            </div>
+            <div class="submenu">
+                <div class="radio-group" id="fpsGroup">
+                    <div class="radio-option" data-fps="60"><span class="radio-name">🚀 60 FPS</span><div class="radio-circle"></div></div>
+                    <div class="radio-option" data-fps="90"><span class="radio-name">🚀 90 FPS</span><div class="radio-circle"></div></div>
+                    <div class="radio-option" data-fps="120"><span class="radio-name">🚀 120 FPS</span><div class="radio-circle"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU 4: SMOOTH GRAPHICS -->
+        <div class="menu-item" id="menu4">
+            <div class="menu-header">
+                <span>🎨 SMOOTH GRAPHICS</span>
+                <span class="arrow">▶</span>
+            </div>
+            <div class="submenu">
+                <div class="radio-group" id="graphicsGroup">
+                    <div class="radio-option" data-graphics="low"><span class="radio-name">📱 Low</span><div class="radio-circle"></div></div>
+                    <div class="radio-option" data-graphics="medium"><span class="radio-name">🎮 Medium</span><div class="radio-circle"></div></div>
+                    <div class="radio-option" data-graphics="high"><span class="radio-name">🔥 High</span><div class="radio-circle"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU 5: SENSIX ATIVADO -->
+        <div class="menu-item" id="menu5">
+            <div class="menu-header">
+                <span>⚡ SENSIX ATIVADO</span>
+                <span class="arrow">▶</span>
+            </div>
+            <div class="submenu">
+                <div class="sub-item"><span class="sub-name">🖱️ SensiX Core</span><div class="sub-toggle"></div></div>
+                <div class="sub-item"><span class="sub-name">🌀 Gyroscope Boost</span><div class="sub-toggle"></div></div>
+                <div class="sub-item"><span class="sub-name">✨ Ultra Response</span><div class="sub-toggle"></div></div>
+            </div>
+        </div>
+
+        <!-- MENU 6: BOOSTER SENSI V2 -->
+        <div class="menu-item" id="menu6">
+            <div class="menu-header">
+                <span>🚀 BOOSTER SENSI V2</span>
+                <span class="arrow">▶</span>
+            </div>
+            <div class="submenu">
+                <div class="sub-item"><span class="sub-name">⚙️ CPU Booster</span><div class="sub-toggle"></div></div>
+                <div class="sub-item"><span class="sub-name">🧠 AI Predictor</span><div class="sub-toggle"></div></div>
+                <div class="sub-item"><span class="sub-name">📡 Low Latency</span><div class="sub-toggle"></div></div>
+            </div>
+        </div>
+
+        <!-- GAME BOOSTER BUTTON -->
+        <div class="game-booster" id="gameBoosterBtn">
+            🎮 GAME BOOSTER - OPTIMIZAR DISPOSITIVO 🎮
+        </div>
+
+        <div class="footer-note">
+            ⚡ SENSiX ENGINE • CLICK TO EXPAND • RADIO BUTTONS • 30s BOOSTER
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========= LOCK SCREEN LOGIC =========
+    const lockOverlay = document.getElementById('lockOverlay');
+    const mainContent = document.getElementById('mainContent');
+    const pinInput = document.getElementById('pinInput');
+    const keyInput = document.getElementById('keyInput');
+    const enterBtn = document.getElementById('enterBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // সঠিক Activation Key
+    const CORRECT_KEY = "444";
+
+    enterBtn.addEventListener('click', () => {
+        const pin = pinInput.value.trim();
+        const key = keyInput.value.trim();
+
+        // PIN খালি না হলে এবং KEY সঠিক হলে
+        if(pin.length > 0 && key === CORRECT_KEY) {
+            // সঠিক - লক স্ক্রিন সরান
+            lockOverlay.style.display = 'none';
+            mainContent.style.display = 'block';
+        } else {
+            // ভুল - error দেখান
+            if(pin.length === 0) {
+                errorMsg.innerText = '❌ PIN দিন!';
+            } else if(key !== CORRECT_KEY) {
+                errorMsg.innerText = '❌ ভুল অ্যাক্টিভেশন কী! সঠিক কী: 444';
+            } else {
+                errorMsg.innerText = '❌ PIN ও কী দিন!';
+            }
+            // ইনপুট ফিল্ড ক্লিয়ার করুন
+            keyInput.value = '';
+            // error 2 সেকেন্ড পর মুছে যাবে
+            setTimeout(() => {
+                errorMsg.innerText = '';
+            }, 3000);
+        }
+    });
+
+    // Enter key press event
+    [pinInput, keyInput].forEach(input => {
+        input.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') {
+                enterBtn.click();
+            }
+        });
+    });
+
+    // ========= ACCORDION MENU =========
+    const menuItems = document.querySelectorAll('.menu-item');
+    menuItems.forEach(menu => {
+        const header = menu.querySelector('.menu-header');
+        header.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuItems.forEach(other => {
+                if(other !== menu && other.classList.contains('open')) {
+                    other.classList.remove('open');
+                }
+            });
+            menu.classList.toggle('open');
+        });
+    });
+
+    // ========= TOGGLE for sub-items with "Active" text =========
+    const allSubToggles = document.querySelectorAll('.sub-toggle');
+    allSubToggles.forEach(toggle => {
+        const subItem = toggle.parentElement;
+        let activeSpan = subItem.querySelector('.active-text');
+        if(!activeSpan) {
+            activeSpan = document.createElement('span');
+            activeSpan.className = 'active-text';
+            subItem.appendChild(activeSpan);
+        }
+        if(toggle.classList.contains('active')) {
+            activeSpan.innerText = 'Active';
+        } else {
+            activeSpan.innerText = '';
+        }
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggle.classList.toggle('active');
+            if(toggle.classList.contains('active')) {
+                activeSpan.innerText = 'Active';
+            } else {
+                activeSpan.innerText = '';
+            }
+        });
+    });
+
+    // ========= FPS BYPASS - RADIO BUTTONS =========
+    const fpsOptions = document.querySelectorAll('#fpsGroup .radio-option');
+    fpsOptions.forEach(opt => {
+        const circle = opt.querySelector('.radio-circle');
+        opt.addEventListener('click', () => {
+            fpsOptions.forEach(o => o.querySelector('.radio-circle').classList.remove('active'));
+            circle.classList.add('active');
+        });
+    });
+
+    // ========= SMOOTH GRAPHICS - RADIO BUTTONS =========
+    const graphicsOptions = document.querySelectorAll('#graphicsGroup .radio-option');
+    graphicsOptions.forEach(opt => {
+        const circle = opt.querySelector('.radio-circle');
+        opt.addEventListener('click', () => {
+            graphicsOptions.forEach(o => o.querySelector('.radio-circle').classList.remove('active'));
+            circle.classList.add('active');
+        });
+    });
+
+    // ========= GAME BOOSTER - RED BUTTON =========
+    const boosterBtn = document.getElementById('gameBoosterBtn');
+    let boosterUsed = false;
+    let timer = null;
+
+    boosterBtn.addEventListener('click', () => {
+        if(boosterUsed) {
+            boosterBtn.style.transform = 'scale(0.98)';
+            setTimeout(() => boosterBtn.style.transform = '', 200);
+            return;
+        }
+        
+        boosterBtn.classList.add('red-active');
+        boosterUsed = true;
+        boosterBtn.classList.add('disabled');
+        const originalText = boosterBtn.innerText;
+        boosterBtn.innerText = '🔥 OPTIMIZING... 30s 🔥';
+        
+        timer = setTimeout(() => {
+            boosterBtn.classList.remove('red-active');
+            boosterBtn.classList.remove('disabled');
+            boosterBtn.innerText = originalText;
+            boosterUsed = false;
+        }, 30000);
+        
+        setTimeout(() => {
+            window.location.href = "https://play.google.com/store/apps/details?id=com.dts.freefireth";
+        }, 500);
+    });
+
+    // ========= BACK BUTTON =========
+    const backBtn = document.getElementById('backBtn');
+    backBtn.addEventListener('click', () => {
+        menuItems.forEach(menu => {
+            menu.classList.remove('open');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+</body>
+</html>
